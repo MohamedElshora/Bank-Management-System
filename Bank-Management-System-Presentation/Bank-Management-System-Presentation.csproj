@@ -20,7 +20,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Bank-Management-System.BusinessLogic\Bank-Management-System.BusinessLogic.csproj" />
     <ProjectReference Include="..\Bank-Management-System.Core\Bank-Management-System.Core.csproj" />
-    <ProjectReference Include="..\Bank-Management-System.DataAccess\Bank-Management-System.DataAccess.csproj" />
     <ProjectReference Include="..\Bank-Management-System.Security\Bank-Management-System.Security.csproj" />
   </ItemGroup>
 	<ItemGroup>
