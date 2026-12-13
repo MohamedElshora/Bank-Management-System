@@ -24,9 +24,5 @@
     <ProjectReference Include="..\Bank-Management-System.Security\Bank-Management-System.Security.csproj" />
   </ItemGroup>
 	<ItemGroup>
-		<Content Include="..\Data\**\*">
-			<Link>Data\%(RecursiveDir)%(Filename)%(Extension)</Link>
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Content>
 	</ItemGroup>
 </Project>

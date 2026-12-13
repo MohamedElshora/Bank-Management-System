@@ -1,3 +1,1 @@
-E00000000000000000000000000000001|Root Admin|admin|admin123|admin@bank.local|01000000000|All
-E00000000000000000000000000000002|Sara Hassan|sara|sara123|sara@bank.local|01000000001|AddCustomer, EditCustomer, OpenAccount, Deposit, Withdraw, Transfer
-E00000000000000000000000000000003|Omar Khaled|omar|omar123|omar@bank.local||Deposit, Withdraw, ViewLogs
+Ea1b2c3d4e5f6478899aabbccddeeff00|System Administrator|admin|1234|||All

@@ -50,7 +50,7 @@ namespace Bank_Management_System.Presentation.Screens.Shared
             foreach (TransactionLogEntry entry in entries)
             {
                 string targetId = entry.TargetId is null ? "-" : entry.TargetId;
-                Console.WriteLine($"{entry.TimeStamp:O} | {entry.Type} | Amount: {entry.Amount:C} | Source: {entry.SourceId} | Target: {targetId} | Result: {entry.Code}");
+                Console.WriteLine($"{entry.TimeStamp:O} | {entry.Type} | Amount: {entry.Amount} | Source: {entry.SourceId} | Target: {targetId} | Result: {entry.Code}");
             }
         }
     }
