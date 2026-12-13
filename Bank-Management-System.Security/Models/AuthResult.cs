@@ -25,11 +25,6 @@ namespace Bank_Management_System.Security.Models
             return new(AuthErrorCode.Success, value);
         }
 
-        public static AuthResult Ok()
-        {
-            return new(AuthErrorCode.Success, null);
-        }
-
         public static AuthResult Fail(AuthErrorCode code)
         {
             return new(code, null);

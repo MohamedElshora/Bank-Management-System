@@ -1,14 +1,12 @@
-﻿using Bank_Management_System.Core.Models.Interfaces;
-
-namespace Bank_Management_System.Core.Models
+﻿namespace Bank_Management_System.Core.Models
 {
-    public class Account : IReadOnlyAccount
+    public class Account
     {
         public string Id { get; }
-        public string Pin { get; private set; }
+        public string Pin { get; }
         public string OwnerId { get; }
-        public decimal Balance { get; private set; }
-        public bool IsFrozen { get; private set; }
+        public decimal Balance { get; }
+        public bool IsFrozen { get; }
 
         public Account(string id, string pin, string ownerId, decimal balance, bool isFrozen)
         {
@@ -24,43 +22,51 @@ namespace Bank_Management_System.Core.Models
 
         public Account(string id, string pin, string ownerId) : this(id, pin, ownerId, 0, false)
         {
-
         }
-        public void UpdatePin(string newPin)
+
+        public static Account UpdatePin(Account account, string newPin)
         {
+            ArgumentNullException.ThrowIfNull(account);
             ArgumentException.ThrowIfNullOrWhiteSpace(newPin);
-            Pin = newPin;
+
+            return new Account(account.Id, newPin, account.OwnerId, account.Balance, account.IsFrozen);
         }
 
-        public TransactionResult Withdraw(decimal amount)
+        public static (Account? Updated, TransactionResult Result) Withdraw(Account account, decimal amount)
         {
-            if (amount <= 0) return new InvalidAmount(amount);
-            if (IsFrozen) return new FrozenAccount(Id);
-            if (Balance < amount) return new InsufficientFunds(amount, Balance);
-            Balance -= amount;
-            return new TransactionSuccess(Balance);
+            ArgumentNullException.ThrowIfNull(account);
+            if (amount <= 0) return (null, new InvalidAmount(amount));
+            if (account.IsFrozen) return (null, new FrozenAccount(account.Id));
+            if (account.Balance < amount) return (null, new InsufficientFunds(amount, account.Balance));
+
+            var updated = new Account(account.Id, account.Pin, account.OwnerId, account.Balance - amount, account.IsFrozen);
+            return (updated, new TransactionSuccess(updated.Balance));
         }
 
-        public TransactionResult Deposit(decimal amount)
+        public static (Account? Updated, TransactionResult Result) Deposit(Account account, decimal amount)
         {
-            if (amount <= 0) return new InvalidAmount(amount);
-            if (IsFrozen) return new FrozenAccount(Id);
-            Balance += amount;
-            return new TransactionSuccess(Balance);
+            ArgumentNullException.ThrowIfNull(account);
+            if (amount <= 0) return (null, new InvalidAmount(amount));
+            if (account.IsFrozen) return (null, new FrozenAccount(account.Id));
+
+            var updated = new Account(account.Id, account.Pin, account.OwnerId, account.Balance + amount, account.IsFrozen);
+            return (updated, new TransactionSuccess(updated.Balance));
         }
 
-        public bool Freeze()
+        public static Account? Freeze(Account account)
         {
-            if (IsFrozen) return false;
-            IsFrozen = true;
-            return true;
+            ArgumentNullException.ThrowIfNull(account);
+            if (account.IsFrozen) return null;
+
+            return new Account(account.Id, account.Pin, account.OwnerId, account.Balance, true);
         }
 
-        public bool Unfreeze()
+        public static Account? Unfreeze(Account account)
         {
-            if (!IsFrozen) return false;
-            IsFrozen = false;
-            return true;
+            ArgumentNullException.ThrowIfNull(account);
+            if (!account.IsFrozen) return null;
+
+            return new Account(account.Id, account.Pin, account.OwnerId, account.Balance, false);
         }
     }
 }

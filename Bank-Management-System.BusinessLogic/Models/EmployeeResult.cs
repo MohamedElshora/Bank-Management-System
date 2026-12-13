@@ -1,12 +1,12 @@
 ﻿using Bank_Management_System.BusinessLogic.Enums;
-using Bank_Management_System.Core.Models.Interfaces;
+using Bank_Management_System.Core.Models;
 
 namespace Bank_Management_System.BusinessLogic.Models
 {
     public class EmployeeResult
     {
         public EmployeeErrorCode Code { get; }
-        public IReadOnlyEmployee? Value { get; }
+        public Employee? Value { get; }
         public bool IsSuccess
         {
             get
@@ -15,13 +15,13 @@ namespace Bank_Management_System.BusinessLogic.Models
             }
         }
 
-        private EmployeeResult(EmployeeErrorCode code, IReadOnlyEmployee? value)
+        private EmployeeResult(EmployeeErrorCode code, Employee? value)
         {
             Code = code;
             Value = value;
         }
 
-        public static EmployeeResult Ok(IReadOnlyEmployee value)
+        public static EmployeeResult Ok(Employee value)
         {
             return new(EmployeeErrorCode.Success, value);
         }

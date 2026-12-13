@@ -1,7 +1,5 @@
 ﻿using Bank_Management_System.Core.Models;
 using Bank_Management_System.Core.Models.Interfaces;
-using Bank_Management_System.DataAccess.Loaders.Interfaces;
-using Bank_Management_System.DataAccess.Loggers.Interfaces;
 using Bank_Management_System.Security.Enums;
 using Bank_Management_System.Security.Managers.Interfaces;
 using Bank_Management_System.Security.Models;
@@ -11,14 +9,14 @@ namespace Bank_Management_System.Security.Managers.Implementation
     public class Authenticator : IAuthenticator
     {
         private readonly IEmployeeLoader _employeeLoader;
-        private readonly ILoader<Account, IReadOnlyAccount> _accountLoader;
-        private readonly ILoader<Customer, IReadOnlyCustomer> _customerLoader;
+        private readonly ILoader<Account> _accountLoader;
+        private readonly ILoader<Customer> _customerLoader;
         private readonly ILogger<LoginLogEntry> _loginLogger;
 
         public Authenticator(
             IEmployeeLoader employeeLoader,
-            ILoader<Account, IReadOnlyAccount> accountLoader,
-            ILoader<Customer, IReadOnlyCustomer> customerLoader,
+            ILoader<Account> accountLoader,
+            ILoader<Customer> customerLoader,
             ILogger<LoginLogEntry> loginLogger)
         {
             ArgumentNullException.ThrowIfNull(employeeLoader);
@@ -42,9 +40,7 @@ namespace Bank_Management_System.Security.Managers.Implementation
 
             if (employee is null)
             {
-                if (!trimmedUserName.Contains('|'))
-                    _loginLogger.Log(new LoginLogEntry(DateTime.UtcNow, trimmedUserName, null, false));
-
+                _loginLogger.Log(new LoginLogEntry(DateTime.UtcNow, trimmedUserName, null, false));
                 return AuthResult.Fail(AuthErrorCode.NotFound);
             }
 
@@ -68,8 +64,7 @@ namespace Bank_Management_System.Security.Managers.Implementation
 
             if (account is null)
             {
-                if (!trimmedAccountId.Contains('|'))
-                    _loginLogger.Log(new LoginLogEntry(DateTime.UtcNow, trimmedAccountId, "Customer", false));
+                _loginLogger.Log(new LoginLogEntry(DateTime.UtcNow, trimmedAccountId, "Customer", false));
 
                 return AuthResult.Fail(AuthErrorCode.NotFound);
             }

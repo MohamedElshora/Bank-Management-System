@@ -5,19 +5,18 @@ using Bank_Management_System.Core.Enums;
 using Bank_Management_System.Core.Models;
 using Bank_Management_System.Core.Models.Interfaces;
 using Bank_Management_System.Core.Utilities;
-using Bank_Management_System.DataAccess.Loaders.Interfaces;
 using Bank_Management_System.Security.Models;
 
 namespace Bank_Management_System.BusinessLogic.Managers.Implementation
 {
     public class CustomerManager : ICustomerManager
     {
-        private readonly ILoader<Customer, IReadOnlyCustomer> _customerLoader;
-        private readonly ILoader<Account, IReadOnlyAccount> _accountLoader;
+        private readonly ILoader<Customer> _customerLoader;
+        private readonly ILoader<Account> _accountLoader;
 
         public CustomerManager(
-            ILoader<Customer, IReadOnlyCustomer> customerLoader,
-            ILoader<Account, IReadOnlyAccount> accountLoader)
+            ILoader<Customer> customerLoader,
+            ILoader<Account> accountLoader)
         {
             ArgumentNullException.ThrowIfNull(customerLoader);
             ArgumentNullException.ThrowIfNull(accountLoader);
@@ -34,18 +33,17 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             return _customerLoader.GetById(customerId);
         }
 
-        public IReadOnlyList<IReadOnlyCustomer> GetAllCustomers()
+        public IReadOnlyList<Customer> GetAllCustomers()
         {
             return _customerLoader.GetAll();
         }
 
         public CustomerResult CreateCustomer(Session session, string name, string? phone, string? email)
         {
-            if (NotAuthorized(session, EmployeePermission.AddCustomer))
+            if (ManagerHelpers.NotAuthorized(session, EmployeePermission.AddCustomer))
                 return CustomerResult.Fail(CustomerErrorCode.Unauthorized);
 
-            if (string.IsNullOrWhiteSpace(name) || ContainsDelimiter(name) ||
-                ContainsDelimiter(phone) || ContainsDelimiter(email))
+            if (string.IsNullOrWhiteSpace(name))
             {
                 return CustomerResult.Fail(CustomerErrorCode.InvalidInput);
             }
@@ -54,8 +52,8 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             var customer = new Customer(
                 name.Trim(),
                 id,
-                NormalizeOptional(phone),
-                NormalizeOptional(email));
+                ManagerHelpers.NormalizeOptional(phone),
+                ManagerHelpers.NormalizeOptional(email));
 
             _customerLoader.Add(customer);
             return CustomerResult.Ok(customer);
@@ -63,11 +61,10 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
 
         public CustomerResult UpdateCustomer(Session session, string customerId, string? phone, string? email)
         {
-            if (NotAuthorized(session, EmployeePermission.EditCustomer))
+            if (ManagerHelpers.NotAuthorized(session, EmployeePermission.EditCustomer))
                 return CustomerResult.Fail(CustomerErrorCode.Unauthorized);
 
-            if (string.IsNullOrWhiteSpace(customerId) ||
-                ContainsDelimiter(phone) || ContainsDelimiter(email))
+            if (string.IsNullOrWhiteSpace(customerId))
             {
                 return CustomerResult.Fail(CustomerErrorCode.InvalidInput);
             }
@@ -76,16 +73,19 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             if (customer is null)
                 return CustomerResult.Fail(CustomerErrorCode.NotFound);
 
-            customer.Phone = NormalizeOptional(phone);
-            customer.Email = NormalizeOptional(email);
+            var updated = new Customer(
+                customer.Name,
+                customer.Id,
+                ManagerHelpers.NormalizeOptional(phone),
+                ManagerHelpers.NormalizeOptional(email));
 
-            _customerLoader.Update(customer);
-            return CustomerResult.Ok(customer);
+            _customerLoader.Update(updated);
+            return CustomerResult.Ok(updated);
         }
 
         public CustomerResult DeleteCustomer(Session session, string customerId)
         {
-            if (NotAuthorized(session, EmployeePermission.DeleteCustomer))
+            if (ManagerHelpers.NotAuthorized(session, EmployeePermission.DeleteCustomer))
                 return CustomerResult.Fail(CustomerErrorCode.Unauthorized);
 
             if (string.IsNullOrWhiteSpace(customerId))
@@ -99,23 +99,9 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             if (hasAccounts)
                 return CustomerResult.Fail(CustomerErrorCode.CustomerHasAccounts);
 
-            _customerLoader.Delete(customer);
+            _customerLoader.Delete(customerId);
             return CustomerResult.Ok();
         }
 
-        private static bool NotAuthorized(Session? session, EmployeePermission permission)
-        {
-            return session is null || !session.IsActive || session?.CurrentUser is not Employee emp || !emp.Has(permission);
-        }
-
-        private static string? NormalizeOptional(string? value)
-        {
-            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        }
-
-        private static bool ContainsDelimiter(string? value)
-        {
-            return value is not null && value.Contains('|');
-        }
     }
 }

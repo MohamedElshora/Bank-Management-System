@@ -8,7 +8,7 @@ namespace Bank_Management_System.BusinessLogic.Managers.Interfaces
     public interface IAccountManager
     {
         Account? GetAccount(string accountId);
-        IReadOnlyList<IReadOnlyAccount> GetAccountsOf(string customerId);
+        IReadOnlyList<Account> GetAccountsOf(string customerId);
         AccountResult OpenAccount(Session session, string customerId, string pin);
         AccountResult Freeze(Session session, string accountId);
         AccountResult Unfreeze(Session session, string accountId);

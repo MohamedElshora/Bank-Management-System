@@ -3,7 +3,7 @@ using Bank_Management_System.Core.Models.Interfaces;
 
 namespace Bank_Management_System.DataAccess.Loaders.Implementation
 {
-    public class AccountLoader : FileLoader<Account, IReadOnlyAccount>
+    public class AccountLoader : FileLoader<Account>
     {
         public AccountLoader(string filePath) : base(filePath)
         {
@@ -14,7 +14,7 @@ namespace Bank_Management_System.DataAccess.Loaders.Implementation
             return entity.Id;
         }
 
-        public override IReadOnlyList<IReadOnlyAccount> GetAll()
+        public override IReadOnlyList<Account> GetAll()
         {
             return Items.AsReadOnly();
         }
@@ -31,6 +31,7 @@ namespace Bank_Management_System.DataAccess.Loaders.Implementation
 
         protected override string Serialize(Account entity)
         {
+            ValidateFields(entity.Id, entity.Pin, entity.OwnerId);
             return $"{entity.Id}|{entity.Pin}|{entity.OwnerId}|{entity.Balance}|{entity.IsFrozen}";
         }
 

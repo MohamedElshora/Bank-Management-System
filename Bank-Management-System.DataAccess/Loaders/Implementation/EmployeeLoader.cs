@@ -1,11 +1,10 @@
 ﻿using Bank_Management_System.Core.Enums;
 using Bank_Management_System.Core.Models;
 using Bank_Management_System.Core.Models.Interfaces;
-using Bank_Management_System.DataAccess.Loaders.Interfaces;
 
 namespace Bank_Management_System.DataAccess.Loaders.Implementation
 {
-    public class EmployeeLoader : FileLoader<Employee, IReadOnlyEmployee>, IEmployeeLoader
+    public class EmployeeLoader : FileLoader<Employee>, IEmployeeLoader
     {
         public EmployeeLoader(string filePath) : base(filePath)
         {
@@ -22,6 +21,7 @@ namespace Bank_Management_System.DataAccess.Loaders.Implementation
         }
         protected override string Serialize(Employee entity)
         {
+            ValidateFields(entity.Id, entity.Name, entity.UserName, entity.Password, entity.Email, entity.Phone);
             return $"{entity.Id}|{entity.Name}|{entity.UserName}|{entity.Password}|{entity.Email}|{entity.Phone}|{entity.Permissions}";
         }
 
@@ -54,7 +54,7 @@ namespace Bank_Management_System.DataAccess.Loaders.Implementation
 
             return new Employee(name, id, phone, email, userName, password, permissions);
         }
-        public override IReadOnlyList<IReadOnlyEmployee> GetAll()
+        public override IReadOnlyList<Employee> GetAll()
         {
             return Items.AsReadOnly();
         }

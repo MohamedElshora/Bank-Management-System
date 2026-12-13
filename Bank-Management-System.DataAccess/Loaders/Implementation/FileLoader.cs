@@ -1,8 +1,8 @@
-﻿using Bank_Management_System.DataAccess.Loaders.Interfaces;
+﻿using Bank_Management_System.Core.Models.Interfaces;
 
 namespace Bank_Management_System.DataAccess.Loaders.Implementation
 {
-    public abstract class FileLoader<T, TReadOnly> : ILoader<T, TReadOnly>
+    public abstract class FileLoader<T> : ILoader<T>
     {
         protected const string Delimiter = "|";
 
@@ -19,7 +19,18 @@ namespace Bank_Management_System.DataAccess.Loaders.Implementation
         protected abstract string GetId(T entity);
         protected abstract string Serialize(T entity);
         protected abstract T Deserialize(string line);
-        public abstract IReadOnlyList<TReadOnly> GetAll();
+        public abstract IReadOnlyList<T> GetAll();
+
+        protected void ValidateFields(params string?[] fields)
+        {
+            if (fields.Any(ContainsDelimiter))
+                throw new FormatException($"Serialized fields cannot contain the '{Delimiter}' delimiter.");
+        }
+
+        public bool ContainsDelimiter(string? value)
+        {
+            return value is not null && value.Contains(Delimiter);
+        }
 
         public T? GetById(string id)
         {
@@ -28,6 +39,7 @@ namespace Bank_Management_System.DataAccess.Loaders.Implementation
 
         public void Add(T entity)
         {
+            Serialize(entity);
             Items.Add(entity);
             SaveToDisk();
         }
@@ -40,15 +52,15 @@ namespace Bank_Management_System.DataAccess.Loaders.Implementation
             if (index == -1)
                 return false;
 
+            Serialize(entity);
             Items[index] = entity;
             SaveToDisk();
             return true;
         }
 
-        public bool Delete(T entity)
+        public bool Delete(string id)
         {
-            string targetId = GetId(entity);
-            int removed = Items.RemoveAll(item => GetId(item) == targetId);
+            int removed = Items.RemoveAll(item => GetId(item) == id);
 
             if (removed > 0)
                 SaveToDisk();

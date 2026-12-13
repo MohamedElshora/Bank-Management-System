@@ -5,7 +5,6 @@ using Bank_Management_System.Core.Enums;
 using Bank_Management_System.Core.Models;
 using Bank_Management_System.Core.Models.Interfaces;
 using Bank_Management_System.Core.Utilities;
-using Bank_Management_System.DataAccess.Loaders.Interfaces;
 using Bank_Management_System.Security.Models;
 
 namespace Bank_Management_System.BusinessLogic.Managers.Implementation
@@ -36,7 +35,7 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             return _employeeLoader.GetByUserName(userName);
         }
 
-        public IReadOnlyList<IReadOnlyEmployee> GetAllEmployees()
+        public IReadOnlyList<Employee> GetAllEmployees()
         {
             return _employeeLoader.GetAll();
         }
@@ -50,17 +49,12 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             string password,
             EmployeePermission permissions)
         {
-            if (NotAuthorized(session, EmployeePermission.All))
+            if (ManagerHelpers.NotAuthorized(session, EmployeePermission.All))
                 return EmployeeResult.Fail(EmployeeErrorCode.Unauthorized);
 
             if (string.IsNullOrWhiteSpace(name) ||
                 string.IsNullOrWhiteSpace(userName) ||
-                string.IsNullOrWhiteSpace(password) ||
-                ContainsDelimiter(name) ||
-                ContainsDelimiter(phone) ||
-                ContainsDelimiter(email) ||
-                ContainsDelimiter(userName) ||
-                ContainsDelimiter(password))
+                string.IsNullOrWhiteSpace(password))
             {
                 return EmployeeResult.Fail(EmployeeErrorCode.InvalidInput);
             }
@@ -73,8 +67,8 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             var employee = new Employee(
                 name.Trim(),
                 id,
-                NormalizeOptional(phone),
-                NormalizeOptional(email),
+                ManagerHelpers.NormalizeOptional(phone),
+                ManagerHelpers.NormalizeOptional(email),
                 trimmedUserName,
                 password,
                 permissions);
@@ -92,15 +86,11 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             string? newPassword,
             EmployeePermission permissions)
         {
-            if (NotAuthorized(session, EmployeePermission.All))
+            if (ManagerHelpers.NotAuthorized(session, EmployeePermission.All))
                 return EmployeeResult.Fail(EmployeeErrorCode.Unauthorized);
 
             if (string.IsNullOrWhiteSpace(employeeId) ||
-                string.IsNullOrWhiteSpace(userName) ||
-                ContainsDelimiter(phone) ||
-                ContainsDelimiter(email) ||
-                ContainsDelimiter(userName) ||
-                ContainsDelimiter(newPassword))
+                string.IsNullOrWhiteSpace(userName))
             {
                 return EmployeeResult.Fail(EmployeeErrorCode.InvalidInput);
             }
@@ -114,22 +104,26 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             if (existingWithUserName is not null && existingWithUserName.Id != employee.Id)
                 return EmployeeResult.Fail(EmployeeErrorCode.UserNameTaken);
 
-            employee.Phone = NormalizeOptional(phone);
-            employee.Email = NormalizeOptional(email);
-            employee.UpdateUserName(trimmedUserName);
+            string passwordToSave = string.IsNullOrWhiteSpace(newPassword)
+                ? employee.Password
+                : newPassword;
 
-            if (!string.IsNullOrWhiteSpace(newPassword))
-                employee.UpdatePassword(newPassword);
+            var updated = new Employee(
+                employee.Name,
+                employee.Id,
+                ManagerHelpers.NormalizeOptional(phone),
+                ManagerHelpers.NormalizeOptional(email),
+                trimmedUserName,
+                passwordToSave,
+                permissions);
 
-            employee.UpdatePermissions(permissions);
-
-            _employeeLoader.Update(employee);
-            return EmployeeResult.Ok(employee);
+            _employeeLoader.Update(updated);
+            return EmployeeResult.Ok(updated);
         }
 
         public EmployeeResult DeleteEmployee(Session session, string employeeId)
         {
-            if (NotAuthorized(session, EmployeePermission.All))
+            if (ManagerHelpers.NotAuthorized(session, EmployeePermission.All))
                 return EmployeeResult.Fail(EmployeeErrorCode.Unauthorized);
 
             if (string.IsNullOrWhiteSpace(employeeId))
@@ -142,23 +136,9 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             if (employee.Id == session?.CurrentUser?.Id)
                 return EmployeeResult.Fail(EmployeeErrorCode.InvalidInput);
 
-            _employeeLoader.Delete(employee);
+            _employeeLoader.Delete(employeeId);
             return EmployeeResult.Ok();
         }
 
-        private static bool NotAuthorized(Session? session, EmployeePermission permission)
-        {
-            return session is null || !session.IsActive || session?.CurrentUser is not Employee emp || !emp.Has(permission);
-        }
-
-        private static string? NormalizeOptional(string? value)
-        {
-            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        }
-
-        private static bool ContainsDelimiter(string? value)
-        {
-            return value is not null && value.Contains('|');
-        }
     }
 }

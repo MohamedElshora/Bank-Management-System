@@ -2,20 +2,17 @@
 using Bank_Management_System.Core.Enums;
 using Bank_Management_System.Core.Models;
 using Bank_Management_System.Core.Models.Interfaces;
-using Bank_Management_System.DataAccess.Loaders.Interfaces;
-using Bank_Management_System.DataAccess.Loggers.Interfaces;
 using Bank_Management_System.Security.Models;
-using System.Security;
 
 namespace Bank_Management_System.BusinessLogic.Managers.Implementation
 {
     public class TransactionManager : ITransactionManager
     {
-        private readonly ILoader<Account, IReadOnlyAccount> _accountLoader;
+        private readonly ILoader<Account> _accountLoader;
         private readonly ITransactionLogger _transactionLogger;
 
         public TransactionManager(
-            ILoader<Account, IReadOnlyAccount> accountLoader,
+            ILoader<Account> accountLoader,
             ITransactionLogger transactionLogger)
         {
             ArgumentNullException.ThrowIfNull(accountLoader);
@@ -38,10 +35,10 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
                 return new AccountNotFound(accountId);
 
             var transaction = new Deposit(amount, session.CurrentUser, account);
-            var result = account.Deposit(amount);
+            var (updated, result) = Account.Deposit(account, amount);
 
-            if (result.IsSuccessful)
-                _accountLoader.Update(account);
+            if (updated is not null)
+                _accountLoader.Update(updated);
 
             return LogAndReturn(transaction, result);
         }
@@ -59,10 +56,10 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
                 return new AccountNotFound(accountId);
 
             var transaction = new Withdraw(amount, session.CurrentUser, account);
-            var result = account.Withdraw(amount);
+            var (updated, result) = Account.Withdraw(account, amount);
 
-            if (result.IsSuccessful)
-                _accountLoader.Update(account);
+            if (updated is not null)
+                _accountLoader.Update(updated);
 
             return LogAndReturn(transaction, result);
         }
@@ -100,21 +97,18 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
             if (target.IsFrozen)
                 return LogAndReturn(transaction, new FrozenAccount(target.Id));
 
-            var withdrawResult = source.Withdraw(amount);
-            if (!withdrawResult.IsSuccessful)
+            var (updatedSource, withdrawResult) = Account.Withdraw(source, amount);
+            if (updatedSource is null)
                 return LogAndReturn(transaction, withdrawResult);
 
-            var depositResult = target.Deposit(amount);
-            if (!depositResult.IsSuccessful)
-            {
-                source.Deposit(amount);
+            var (updatedTarget, depositResult) = Account.Deposit(target, amount);
+            if (updatedTarget is null)
                 return LogAndReturn(transaction, depositResult);
-            }
 
-            _accountLoader.Update(source);
-            _accountLoader.Update(target);
+            _accountLoader.Update(updatedSource);
+            _accountLoader.Update(updatedTarget);
 
-            return LogAndReturn(transaction, new TransactionSuccess(source.Balance, target.Balance));
+            return LogAndReturn(transaction, new TransactionSuccess(updatedSource.Balance, updatedTarget.Balance));
         }
 
         public IReadOnlyList<TransactionLogEntry> GetHistoryFor(string accountId)
@@ -145,7 +139,7 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
                 return false;
 
             if (session.CurrentUser is Employee emp)
-                return emp.Has(required);
+                return (emp.Permissions & required) == required;
 
             if (session.CurrentUser is Customer)
                 return session.ActiveAccount is not null && session.ActiveAccount.Id == accountId;

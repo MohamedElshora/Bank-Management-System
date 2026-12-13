@@ -10,7 +10,7 @@ namespace Bank_Management_System.BusinessLogic.Managers.Interfaces
     {
         Employee? GetEmployee(string employeeId);
         Employee? GetByUserName(string userName);
-        IReadOnlyList<IReadOnlyEmployee> GetAllEmployees();
+        IReadOnlyList<Employee> GetAllEmployees();
         EmployeeResult CreateEmployee(Session session, string name, string? phone, string? email,
                                       string userName, string password, EmployeePermission permissions);
         EmployeeResult UpdateEmployee(Session session, string employeeId, string? phone, string? email,

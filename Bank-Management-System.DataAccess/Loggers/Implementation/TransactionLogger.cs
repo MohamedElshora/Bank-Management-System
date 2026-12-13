@@ -1,6 +1,6 @@
 ﻿using Bank_Management_System.Core.Enums;
 using Bank_Management_System.Core.Models;
-using Bank_Management_System.DataAccess.Loggers.Interfaces;
+using Bank_Management_System.Core.Models.Interfaces;
 using System.Globalization;
 
 namespace Bank_Management_System.DataAccess.Loggers.Implementation
@@ -41,6 +41,7 @@ namespace Bank_Management_System.DataAccess.Loggers.Implementation
 
         protected override string Serialize(TransactionLogEntry entity)
         {
+            ValidateFields(entity.Type, entity.CreatorId, entity.SourceId, entity.TargetId);
             return $"{entity.TimeStamp:O}|{entity.Type}|{entity.CreatorId}|{entity.SourceId}|{entity.TargetId}|{entity.Amount}|{entity.IsSuccessful}|{entity.Code}";
         }
 

@@ -25,6 +25,7 @@ namespace Bank_Management_System.DataAccess.Loggers.Implementation
 
         protected override string Serialize(LoginLogEntry entity)
         {
+            ValidateFields(entity.Id, entity.Permissions);
             return $"{entity.TimeStamp:O}|{entity.Id}|{entity.Permissions}|{entity.IsSuccessful}";
         }
 

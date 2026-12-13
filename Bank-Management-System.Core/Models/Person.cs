@@ -1,13 +1,11 @@
-﻿using Bank_Management_System.Core.Models.Interfaces;
-
-namespace Bank_Management_System.Core.Models
+﻿namespace Bank_Management_System.Core.Models
 {
-    public abstract class Person : IReadOnlyPerson
+    public abstract class Person
     {
         public string Name { get; }
         public string Id { get; }
-        public string? Phone { get; set; } = null;
-        public string? Email { get; set; } = null;
+        public string? Phone { get; } = null;
+        public string? Email { get; } = null;
 
         public Person(string name, string id, string? phone, string? email)
         {

@@ -3,7 +3,7 @@ using Bank_Management_System.Core.Models.Interfaces;
 
 namespace Bank_Management_System.DataAccess.Loaders.Implementation
 {
-    public class CustomerLoader : FileLoader<Customer, IReadOnlyCustomer>
+    public class CustomerLoader : FileLoader<Customer>
     {
         public CustomerLoader(string filePath) : base(filePath)
         {
@@ -14,6 +14,7 @@ namespace Bank_Management_System.DataAccess.Loaders.Implementation
         }
         protected override string Serialize(Customer entity)
         {
+            ValidateFields(entity.Id, entity.Name, entity.Email, entity.Phone);
             return $"{entity.Id}|{entity.Name}|{entity.Email}|{entity.Phone}";
         }
 
@@ -39,7 +40,7 @@ namespace Bank_Management_System.DataAccess.Loaders.Implementation
 
             return new Customer(name, id, phone, email);
         }
-        public override IReadOnlyList<IReadOnlyCustomer> GetAll()
+        public override IReadOnlyList<Customer> GetAll()
         {
             return Items.AsReadOnly();
         }

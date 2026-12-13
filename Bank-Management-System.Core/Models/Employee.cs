@@ -1,13 +1,12 @@
 ﻿using Bank_Management_System.Core.Enums;
-using Bank_Management_System.Core.Models.Interfaces;
 
 namespace Bank_Management_System.Core.Models
 {
-    public class Employee : Person, IReadOnlyEmployee
+    public class Employee : Person
     {
-        public string UserName { get; private set; }
-        public string Password { get; private set; }
-        public EmployeePermission Permissions { get; private set; }
+        public string UserName { get; }
+        public string Password { get; }
+        public EmployeePermission Permissions { get; }
 
         public Employee(string name, string id, string? phone, string? email,
                 string userName, string password, EmployeePermission permissions) : base(name, id, phone, email)
@@ -17,26 +16,14 @@ namespace Bank_Management_System.Core.Models
             Permissions = permissions;
         }
 
+        public static bool Has(Employee employee, EmployeePermission required)
+        {
+            return employee.Permissions.HasFlag(required);
+        }
+
         public bool Has(EmployeePermission required)
         {
-            return (Permissions & required) == required;
-        }
-
-        public void UpdatePassword(string newPassword)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(newPassword);
-            Password = newPassword;
-        }
-
-        public void UpdatePermissions(EmployeePermission newPermissions)
-        {
-            Permissions = newPermissions;
-        }
-
-        public void UpdateUserName(string newUserName)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(newUserName);
-            UserName = newUserName;
+            return Has(this, required);
         }
     }
 }

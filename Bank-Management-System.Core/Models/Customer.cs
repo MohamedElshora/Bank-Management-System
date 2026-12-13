@@ -1,8 +1,6 @@
-﻿using Bank_Management_System.Core.Models.Interfaces;
-
-namespace Bank_Management_System.Core.Models
+﻿namespace Bank_Management_System.Core.Models
 {
-    public class Customer : Person, IReadOnlyCustomer
+    public class Customer : Person
     {
         public const int maxAccounts = 2;
 

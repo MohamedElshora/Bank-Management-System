@@ -1,5 +1,5 @@
 ﻿using Bank_Management_System.Core.Models;
-using Bank_Management_System.DataAccess.Loggers.Interfaces;
+using Bank_Management_System.Core.Models.Interfaces;
 
 namespace Bank_Management_System.DataAccess.Loggers
 {
@@ -21,12 +21,24 @@ namespace Bank_Management_System.DataAccess.Loggers
         protected abstract T Deserialize(string line);
         protected abstract bool MatchesId(T entry, string id);
 
+        public bool ContainsDelimiter(string? value)
+        {
+            return value is not null && value.Contains(Delimiter);
+        }
+
+        protected void ValidateFields(params string?[] fields)
+        {
+            if (fields.Any(ContainsDelimiter))
+                throw new FormatException($"Serialized fields cannot contain the '{Delimiter}' delimiter.");
+        }
+
         public void Log(T entry)
         {
             ArgumentNullException.ThrowIfNull(entry);
 
+            string serialized = Serialize(entry);
+            File.AppendAllText(_filePath, serialized + Environment.NewLine);
             Entries.Add(entry);
-            File.AppendAllText(_filePath, Serialize(entry) + Environment.NewLine);
         }
 
         public IReadOnlyList<T> ReadHistoryOf(string id)
