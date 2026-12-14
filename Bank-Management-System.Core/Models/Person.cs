@@ -9,6 +9,8 @@
 
         public Person(string name, string id, string? phone, string? email)
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(id);
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
             Name = name;
             Id = id;
             Phone = phone;

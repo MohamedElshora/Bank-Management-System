@@ -139,7 +139,7 @@ namespace Bank_Management_System.BusinessLogic.Managers.Implementation
                 return false;
 
             if (session.CurrentUser is Employee emp)
-                return (emp.Permissions & required) == required;
+                return emp.Permissions.HasFlag(required);
 
             if (session.CurrentUser is Customer)
                 return session.ActiveAccount is not null && session.ActiveAccount.Id == accountId;
